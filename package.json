@@ -1,0 +1,46 @@
+{
+  "name": "digital-butchery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Digital Butchery \u2014 an immersive 3D product showcase website",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "build:static": "next build --webpack && node scripts/relativize-export.mjs",
+    "start": "serve out",
+    "typecheck": "tsc --noEmit",
+    "models:generate": "node scripts/generate-models.mjs",
+    "models:fetch": "node scripts/fetch-asset-pack.mjs",
+    "test:smoke": "node scripts/smoke-test.mjs",
+    "build:embedded": "npm run build:static && node scripts/inline-models.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bodoni-moda": "^5.3.0",
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@gsap/react": "^2.1.2",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "gsap": "^3.15.1",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.10.1",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.65.0",
+    "postcss": "^8.5.32",
+    "serve": "^14.2.7",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
