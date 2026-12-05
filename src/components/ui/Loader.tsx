@@ -1,57 +1,103 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
-import { useExperience } from '@/lib/store';
+import { useExperience, type LoadStage } from '@/lib/store';
 import { site } from '@/config/site';
 
-/** Full-screen loading state with real progress from the 3D model downloads. */
+/**
+ * Bagian bar untuk setiap tahap loading. Tahap "engine" (mengunduh three.js) dan
+ * "warmup" (compile shader) tidak punya kemajuan yang bisa diukur di tengah jalan,
+ * jadi bar merayap pelan menuju ujung bagiannya selama menunggu, lalu langsung
+ * melompat saat tahap benar-benar selesai. Bar tidak pernah terlihat macet.
+ */
+const RANGE: Record<LoadStage, [number, number]> = {
+  check: [0, 4],
+  engine: [4, 40],
+  models: [40, 70],
+  warmup: [70, 99],
+  done: [100, 100],
+};
+
+const LABEL: Record<LoadStage, string> = {
+  check: 'Memeriksa browser',
+  engine: 'Memuat mesin 3D',
+  models: 'Mengunduh model toko',
+  warmup: 'Menyiapkan grafis',
+  done: 'Membuka pintu',
+};
+
+/** Batas waktu: loader tidak pernah menahan pengunjung lebih dari ini. */
+const GIVE_UP_MS = 25000;
+
 export function Loader() {
   const webgl = useExperience((s) => s.webgl);
+  const stage = useExperience((s) => s.loadStage);
   const progress = useExperience((s) => s.loadProgress);
   const ready = useExperience((s) => s.ready);
   const setReady = useExperience((s) => s.setReady);
   const [gone, setGone] = useState(false);
+  const [shown, setShown] = useState(0);
   const el = useRef<HTMLDivElement>(null);
 
-  const done = webgl === false || (webgl === true && progress >= 100);
+  const flat = webgl === false;
+  const done = flat || stage === 'done';
 
-  // Never trap the visitor behind the loader: give up waiting after 12 seconds.
   useEffect(() => {
-    const t = setTimeout(() => setReady(true), 12000);
+    const t = setTimeout(() => setReady(true), GIVE_UP_MS);
     return () => clearTimeout(t);
   }, [setReady]);
 
   useEffect(() => {
     if (!done) return;
-    const t = setTimeout(() => setReady(true), 450);
+    const t = setTimeout(() => setReady(true), 350);
     return () => clearTimeout(t);
   }, [done, setReady]);
 
+  // The displayed number: at least the real progress, and creeping towards 90 % of
+  // the current stage's range while that stage has nothing to report.
+  const stageStart = useRef({ stage, at: 0 });
+  useEffect(() => {
+    if (gone) return;
+    let raf = 0;
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      const st = useExperience.getState();
+      const key: LoadStage = st.webgl === false ? 'done' : st.loadStage;
+      if (stageStart.current.stage !== key) stageStart.current = { stage: key, at: t };
+      const [lo, hi] = RANGE[key];
+      const real = lo + (hi - lo) * st.loadProgress;
+      const creep = lo + (hi - lo) * 0.9 * (1 - Math.exp(-(t - stageStart.current.at) / 2500));
+      const target = Math.max(real, creep);
+      setShown((prev) => {
+        const next = prev + (target - prev) * 0.12;
+        return Math.abs(next - prev) < 0.05 ? prev : Math.max(prev, next);
+      });
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [gone]);
+
   useEffect(() => {
     if (!ready || !el.current) return;
-    const reduced = prefersReducedMotion();
     const tl = gsap.timeline({ onComplete: () => setGone(true) });
-    tl.to(el.current, { autoAlpha: 0, duration: reduced ? 0.01 : 0.9, ease: 'power2.inOut' });
-    // The one orchestrated entrance on the page: the hero copy rises out of its masks.
-    if (!reduced) {
-      tl.from('.hero-copy .line-mask > span', { yPercent: 105, duration: 1.1, ease: 'power4.out', stagger: 0.09 }, 0.25);
-      tl.from('.hero-copy .hero-fade', { autoAlpha: 0, y: 14, duration: 0.8, ease: 'power2.out', stagger: 0.08 }, 0.7);
-    }
+    tl.to(el.current, { autoAlpha: 0, duration: prefersReducedMotion() ? 0.01 : 0.8, ease: 'power2.inOut' });
     return () => {
       tl.kill();
     };
   }, [ready]);
 
   if (gone) return null;
-  const shown = webgl === false ? 100 : progress;
+  const pct = done ? 100 : Math.min(99, Math.floor(shown));
+  const label = flat ? 'Menyiapkan denah toko' : LABEL[stage];
   return (
     <div ref={el} className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-char-950 px-8" role="status" aria-live="polite">
       <p className="font-display text-[clamp(1.6rem,3vw,2.4rem)] text-cream">{site.brand}</p>
-      <div className="mt-8 h-px w-[min(18rem,70vw)] bg-line">
-        <div className="h-px origin-left bg-gold-soft transition-transform duration-500" style={{ transform: `scaleX(${shown / 100})` }} />
+      <div className="loader-track relative mt-8 h-[2px] w-[min(18rem,70vw)] overflow-hidden bg-line" aria-hidden>
+        <div className="h-full origin-left bg-gold-soft" style={{ transform: `scaleX(${(done ? 100 : shown) / 100})` }} />
       </div>
-      <p className="note mt-4 tabular-nums">
-        {webgl === false ? 'Preparing the floor plan' : shown < 100 ? `Setting up the shop, ${shown}%` : 'Opening the doors'}
+      <p className="note mt-4 flex w-[min(18rem,70vw)] justify-between gap-4">
+        <span>{label}</span>
+        <span className="tabular-nums" aria-hidden>{pct}%</span>
       </p>
     </div>
   );

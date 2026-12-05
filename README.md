@@ -1,6 +1,6 @@
 # The Digital Butchery
 
-An immersive 3D product showcase: visitors walk into a butcher shop, and each area of the shop opens one module of the application. Built with Next.js, React Three Fiber, GSAP and Recharts, and exported as a static site.
+An immersive 3D product showcase on a single screen. There is no scrolling page and no intro screen: after loading, the camera walks into a butcher shop by itself, visitors click an area, and a panel explains the module of the application that lives there (the problem, how it works, what you can do, what it looks like). A guided tour moves the camera through the seven-step workflow. All copy is in Indonesian. Built with Next.js, React Three Fiber and GSAP, and exported as a static site.
 
 ## Quick start
 
@@ -19,7 +19,7 @@ npm run dev          # http://localhost:3000
 | `npm run build:embedded` | Same as `build:static`, with the GLB models embedded in a script for hosts that cannot serve `.glb` files |
 | `npm start` | Serves `./out` locally |
 | `npm run typecheck` | TypeScript check |
-| `npm run test:smoke` | End-to-end test of `./out` in headless Chrome (56 checks, screenshots in `./test-results`) |
+| `npm run test:smoke` | End-to-end test of `./out` in headless Chrome (43 checks, screenshots in `./test-results`) |
 | `npm run models:generate` | Regenerates the GLB props in `public/models` |
 | `npm run models:fetch` | Downloads the CC0 asset pack into `public/models/pack` (see "3D models") |
 
@@ -27,9 +27,9 @@ npm run dev          # http://localhost:3000
 
 Read this before showing the site to anyone.
 
-- **Restock Recommendation is documented.** Its method comes from the project's own study, *Sistem Pendukung Keputusan Persediaan Daging Menggunakan Metode Simple Additive Weighting (SAW)*: the five criteria, benefit/cost types, the 30/25/20/15/10 weights and the 1 to 5 rating scales are copied from its tables into `src/config/restock.ts`. The site marks this module "From your SAW study".
-- **The other six modules are sample content.** No other product documentation or screenshots were available, so Product, Transaction, Inventory, Customer, Administration and Reporting follow the generic mapping from the brief. The site labels them "Sample content".
-- **Every dashboard figure is demo data**, generated from a fixed seed in `src/data/demo.ts`. The restock ranking runs the real method on those demo figures, because the data table in the study is still empty.
+- **Restock Recommendation is documented.** Its method comes from the project's own study, *Sistem Pendukung Keputusan Persediaan Daging Menggunakan Metode Simple Additive Weighting (SAW)*: the five criteria, benefit/cost types, the 30/25/20/15/10 weights and the 1 to 5 rating scales are copied from its tables into `src/config/restock.ts`. The site marks this module "Dari studi SAW Anda".
+- **The other six modules are sample content.** No other product documentation or screenshots were available, so Product, Transaction, Inventory, Customer, Administration and Reporting follow the generic mapping from the brief. The site labels them "Konten contoh".
+- **Every figure is demo data**, generated from a fixed seed in `src/data/demo.ts`: the mockups and the mini report in the analytics room. The restock ranking runs the real method on those demo figures, because the data table in the study is still empty.
 - **The brand name, contact address and UI mockups are placeholders.**
 
 When the real content is in, set `demoContent: false` in `src/config/site.ts` and the sample labels disappear.
@@ -40,14 +40,13 @@ All copy lives in `src/config`. The 3D scene never needs to change for a content
 
 | File | Holds |
 | --- | --- |
-| `src/config/site.ts` | Brand, hero and CTA copy, navigation, contact address, locale and currency, the `demoContent` switch |
-| `src/config/features.ts` | The modules: name, problem, how it works, capabilities, benefits, example workflow, screenshots |
-| `src/config/zones.ts` | The clickable areas of the shop: footprint, marker, camera position, and which module each one opens |
-| `src/config/workflow.ts` | The seven steps of the business workflow |
-| `src/config/benefits.ts` | The five benefits |
+| `src/config/site.ts` | Brand, intro copy, button labels, contact address, locale and currency, the `demoContent` switch |
+| `src/config/features.ts` | The modules shown in the area panels: name, summary, problem, how it works, capabilities, screenshots |
+| `src/config/zones.ts` | The clickable areas of the shop: name, footprint, marker, camera position, and which modules (`featureIds`, shown as tabs) or guide each one opens |
+| `src/config/workflow.ts` | The seven steps of the guided tour, each tied to an area |
 | `src/config/restock.ts` | SAW criteria, weights, rating scales and the ranking function |
 | `src/config/models.ts` | Which GLB file each 3D prop uses |
-| `src/data/demo.ts` | Demo products and the generated sales series behind the dashboard |
+| `src/data/demo.ts` | Demo products and the generated sales series behind the mockups and the mini report |
 
 **Real screenshots.** Put images in `public/screens/` and add them to a module in `features.ts`:
 
@@ -57,7 +56,7 @@ screenshots: [{ src: 'screens/products.png', alt: 'Product list' }],
 
 The illustrative mockup for that module is replaced automatically.
 
-**Real data.** The dashboard only calls `summarize`, `inventory`, `transactionsInRange` and `restockInputs` from `src/data/demo.ts`. Keep those signatures, replace their bodies with calls to your API, and the charts and KPIs need no changes.
+**Real data.** The mini report (`src/components/ui/MiniReport.tsx`) and the mockups call `summarize`, `presetRange` and `restockInputs` from `src/data/demo.ts`. Keep those signatures, replace their bodies with calls to your API, and the components need no changes.
 
 **Contact form.** Set `contact.endpoint` in `site.ts` to a URL that accepts a JSON POST and the form submits there. While it is empty, the form builds a message the visitor can copy or open in their email app, and says clearly that nothing was sent.
 
@@ -67,21 +66,20 @@ The illustrative mockup for that module is replaced automatically.
 src/
   app/                    Next.js app router: layout, page, global styles
   components/
-    Experience.tsx        Page shell and all scroll choreography (GSAP ScrollTrigger)
+    Experience.tsx        The single screen: canvas behind, interface layers in front
     three/                The 3D shop
       ShopCanvas.tsx        Canvas, quality tiers, error boundary
-      CameraRig.tsx         One camera: scroll path, area focus, pointer parallax
+      CameraRig.tsx         One camera: entry flight, area focus, tour framing, pointer parallax
       Shell.tsx             Building, shopfront, roof, cutaway
       Areas.tsx             The eight areas and their furniture
       ZoneLayer.tsx         Click volumes, highlight frames, markers, spotlight
       GLBProp.tsx           GLTFLoader wrapper with fallbacks
       Lighting.tsx, kit.tsx Lights, shared geometry, materials, textures
-    sections/             Stage (hero + explore), Features, Workflow, Reporting, Benefits, FinalCTA
-    reporting/            Report panels and chart building blocks (Recharts)
-    ui/                   Navbar, progress rail, loader, area panel, floor plan, contact dialog, mockups
+    ui/                   TopBar, Intro, AreaNav, ZonePanel, TourBar, MiniReport,
+                          Loader, FloorPlan, ContactDialog, MockScreen
   config/                 All content (see above)
   data/demo.ts            Demo data
-  lib/                    Store (zustand), GSAP setup, formatting, hooks
+  lib/                    Store (zustand), GSAP setup with enterShop / leaveShop / tour, formatting, hooks
 scripts/                  Model generation, asset-pack download, export rewrite, smoke test
 public/models/            GLB props
 ```
@@ -124,19 +122,23 @@ If the host refuses `.glb` files, use `npm run build:embedded` instead and leave
 
 ## Performance
 
-- The 3D scene and the dashboard are separate lazy chunks; the first paint does not wait for three.js or Recharts.
-- One shadow-casting light on desktop, none on phones. Shared geometry and materials keep GPU resources low.
-- The canvas stops rendering whenever no 3D scene is on screen.
-- If the frame rate drops, the pixel ratio is lowered first, then shadows and two fill lights are switched off.
+- **Loading in stages** (`src/components/ui/Loader.tsx`, `src/components/three/Warmup.tsx`): the loader shows four steps with a percentage: checking the browser, downloading the 3D code, downloading the models, and preparing the graphics. The last step merges the static meshes, compiles every shader with `compileAsync` and draws one frame, all behind the loader, so the first camera flight does not stutter. Steps without measurable progress creep towards their end so the bar never stands still, and a CSS sheen moves along the bar before any script has run. The loader gives up after 25 seconds.
+- **Static batching** (`src/components/three/Static.tsx`): once the models have loaded, the meshes of the street, the interior and every area are merged per material. About 170 draw calls per frame instead of about 740.
+- **Render on demand** (`src/components/three/FrameGovernor.tsx`): the canvas renders every display frame while the camera, the pointer or the selection changes, and for two seconds after; otherwise 10 frames per second for the ambient motion. The canvas stops when the tab is hidden.
+- **Static shadows**: one shadow-casting light on desktop, none on phones. The shadow map is drawn once and redrawn only while the shop doors move.
+- **Reflections only where they show**: the procedural environment map is given to metal and glass materials, not to every surface.
+- **Adaptive quality**: the pixel ratio is capped at 1.5 (1.25 on phones). If frames take longer than about 34 ms while the scene is moving, the pixel ratio drops to 1, then low-power mode turns off shadows, two lights and the animated wall screens. Browsers without full GPU acceleration start in low-power mode.
+- The 3D scene is a separate lazy chunk; the first paint does not wait for three.js. There is no charting library: the mini report is plain SVG.
 - Phones get a simplified scene, touch chips instead of pointer navigation, and shorter markers.
-- `prefers-reduced-motion` removes camera flights, parallax and entrance animations.
-- Without WebGL, or when the browser can only render WebGL in software, the shop is shown as an interactive 2D floor plan built from the same zone configuration. If the 3D scene throws or the WebGL context is lost, the site switches to the floor plan instead of going blank.
+- `prefers-reduced-motion` removes camera flights, parallax and entrance animations, and the guided tour does not advance by itself.
+- The 3D shop is shown whenever the browser has WebGL, with no button to press. Only a browser without WebGL gets the interactive 2D floor plan built from the same zone configuration. If the 3D scene throws or the WebGL context is lost, the site switches to the floor plan instead of going blank.
+- `npm run dev` runs development builds of React and three.js and compiles on demand, so it is noticeably slower than the real site. Judge smoothness with `npm run build && npm start`.
 
-Debug switches, for testing: `?webgl=off` forces the floor plan, `?webgl=force` runs 3D even on a software renderer, `?dpr=0.5` pins the pixel ratio. In the console, `__shopRenderer.info.render` shows draw calls and triangles.
+Debug switches, for testing: `?webgl=off` forces the floor plan, `?webgl=force` runs 3D at full quality even on a software renderer, `?dpr=0.5` pins the pixel ratio. In the console, `__shopRenderer.info.render` shows draw calls and triangles (`__shopScene` and `__shopCamera` are exposed too).
 
 ## Testing
 
-`npm run test:smoke` builds nothing; it serves `./out` and drives it in headless Chrome. It checks page load and console errors, that all GLB models load, the hero fly-in, all eight areas and their panels, a real click on the 3D counter, previous/next and Escape, every navigation item, the persistent "Shop view" button, feature tabs, the workflow steps, every report with date, category, legend, tooltip and table controls, the restock weights, the contact dialog, the mobile layout at 390 px (menu, touch chips, no sideways scrolling), the no-WebGL floor plan, and reduced motion.
+`npm run test:smoke` builds nothing; it serves `./out` and drives it in headless Chrome. It checks page load and console errors, that all GLB models load, that the page never scrolls, the automatic fly-in, all eight areas and their panels (problem, how it works, capabilities, visual), the module tabs in the cold room, the mini report, a real click on the 3D counter, previous/next and Escape, the guided tour (manual steps, arrow keys, autoplay, finish), the brand link back to the whole shop, the contact dialog, the mobile layout at 390 px (touch chips, panel, tour caption), the no-WebGL floor plan, and reduced motion.
 
 It uses software WebGL so it also runs on machines without a GPU. That makes it a test of behaviour, not of frame rate: check smoothness on real hardware.
 

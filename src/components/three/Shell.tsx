@@ -9,6 +9,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { B, C, Tiled, useKit, useDrawnTexture, FONT_DISPLAY, palette } from './kit';
 import { GLBProp } from './GLBProp';
+import { Static } from './Static';
 import { motion, useExperience } from '@/lib/store';
 import { zoneById } from '@/config/zones';
 import { site } from '@/config/site';
@@ -136,7 +137,7 @@ function Interior() {
 
       {/* beams and pendant lamps, one row per beam so a row can step aside for the camera */}
       {BEAM_ROWS.map((row, i) => (
-        <group key={row.z} ref={(g) => { rows.current[i] = g; }}>
+        <group key={row.z} ref={(g) => { rows.current[i] = g; }} userData={{ noMerge: true }}>
           <B s={[15.6, 0.07, 0.07]} p={[0, 3.24, row.z]} m={m.charcoal} cast={false} receive={false} />
           {row.lamps.map((x) => <Pendant key={x} p={[x, 3.2, row.z]} length={row.length} />)}
         </group>
@@ -320,8 +321,10 @@ function Shopfront() {
 export function Shell() {
   return (
     <>
-      <Street />
-      <Interior />
+      <Static>
+        <Street />
+        <Interior />
+      </Static>
       <Shopfront />
     </>
   );

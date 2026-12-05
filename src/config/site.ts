@@ -1,85 +1,55 @@
 /**
- * Central site content. Everything a visitor reads outside the feature modules
- * lives here, so copy can change without touching components or the 3D scene.
+ * Teks utama situs. Semua yang dibaca pengunjung di luar panel modul ada di sini,
+ * jadi copy bisa diubah tanpa menyentuh komponen atau scene 3D.
  */
 export const site = {
   brand: 'The Digital Butchery',
   brandShort: 'DB',
-  tagline: 'Butcher shop operations, in one application',
+  tagline: 'Aplikasi pengelolaan toko daging',
+  lang: 'id',
 
   /**
-   * true  → the module descriptions, workflow and report figures are sample content
-   *         written for this showcase, and the site says so on screen.
-   * false → set this once the copy in src/config has been replaced with the real
-   *         product documentation and the dashboard reads real data.
+   * true  → deskripsi modul, alur kerja dan angka laporan adalah konten contoh,
+   *         dan situs menyebutkannya di layar.
+   * false → setel setelah copy di src/config diganti dengan dokumentasi produk yang
+   *         sebenarnya dan laporan membaca data asli.
    */
   demoContent: true,
 
-  /** Demo figures are formatted with this locale and currency. */
+  /** Angka demo diformat dengan locale dan mata uang ini. */
   locale: 'id-ID',
   currency: 'IDR',
 
-  hero: {
-    headline: 'More Than a Butcher Shop. A Smarter Way to Operate.',
-    subheadline:
-      'Discover an integrated application designed to simplify operations, manage business activities, and deliver actionable insights.',
-    primaryCta: 'Explore the Experience',
-    secondaryCta: 'Discover Our Platform',
+  /** Teks di atas daftar area, tampil setelah kamera selesai masuk ke toko. */
+  intro: {
+    title: 'Aplikasi untuk toko daging',
+    text: 'Produk, stok, penjualan dan pesanan ulang dalam satu aplikasi. Setiap area toko adalah satu modul: klik untuk melihat fungsinya.',
+    short: 'Ketuk sebuah area untuk melihat modulnya.',
+    tour: 'Ikuti tur 7 langkah',
   },
 
   explore: {
-    title: 'Explore the store',
-    intro: 'Each part of the shop stands for one part of the application. Pick an area to walk over to it.',
-    back: 'Back to the full shop',
+    back: 'Kembali ke seluruh toko',
+    overview: 'Tampak seluruh toko',
   },
 
-  features: {
-    title: 'What the application does',
-    intro: 'Seven modules, each tied to the place in the shop where the work happens.',
-  },
-
-  workflow: {
-    title: 'One delivery, followed from the back door to the report',
-    intro: 'Every step updates the same records, so nothing has to be entered twice.',
-  },
-
-  reporting: {
-    title: 'Reporting and analytics',
-    intro: 'Filter by date and category. Every figure below recalculates from the same set of sample records.',
-  },
-
-  benefits: {
-    title: 'What changes when the shop runs on one system',
-  },
-
-  cta: {
-    headline: 'Transform Your Business Operations.',
-    description:
-      'Everything you need to manage, monitor, and understand your business in one integrated platform.',
-    primary: 'Request a Demo',
-    secondary: 'Contact Our Team',
+  tour: {
+    label: 'Tur',
+    title: 'Satu pengiriman, diikuti dari pintu belakang sampai laporan',
+    recorded: 'Tercatat',
   },
 
   contact: {
-    /** Placeholder address. Replace before launch. */
+    button: 'Kontak',
+    demo: 'Minta demo',
+    question: 'Ajukan pertanyaan',
+    /** Alamat placeholder. Ganti sebelum diluncurkan. */
     email: 'hello@example.com',
     /**
-     * Optional URL that accepts a JSON POST of the contact form
-     * ({ intent, name, email, business, message }). Leave empty and the form
-     * prepares an email draft instead of sending anything.
+     * URL opsional yang menerima POST JSON dari formulir kontak
+     * ({ intent, name, email, business, message }). Kosongkan dan formulir
+     * menyiapkan draf email tanpa mengirim apa pun.
      */
     endpoint: '',
   },
-
-  nav: [
-    { id: 'home', label: 'Home' },
-    { id: 'explore', label: 'Explore Store' },
-    { id: 'features', label: 'Features' },
-    { id: 'workflow', label: 'Workflow' },
-    { id: 'reporting', label: 'Reporting' },
-    { id: 'about', label: 'About' },
-    { id: 'contact', label: 'Contact' },
-  ],
 } as const;
-
-export type SectionId = (typeof site.nav)[number]['id'];

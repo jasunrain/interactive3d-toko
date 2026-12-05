@@ -43,15 +43,16 @@ const canCreate = (strict: boolean) => {
 };
 
 /**
- * Decides between the 3D shop and the 2D floor plan. A browser that can only draw
- * WebGL in software (no GPU acceleration) would run the shop at about a frame a
- * second, so it gets the floor plan too, with a button to try 3D anyway.
+ * Decides between the 3D shop and the 2D floor plan. The 3D shop is shown whenever
+ * WebGL exists at all. When the browser reports it without full GPU acceleration
+ * (common on laptops with blocklisted drivers), `softwareOnly` is set and the scene
+ * starts in low-power mode instead of falling back to the floor plan. Only a browser
+ * with no WebGL gets the floor plan.
  */
 export function detectGraphics(): Graphics {
   const forced = debugParam('webgl');
   if (forced === 'off') return { webgl: false, softwareOnly: false };
   if (canCreate(true)) return { webgl: true, softwareOnly: false };
   const any = canCreate(false);
-  if (forced === 'force') return { webgl: any, softwareOnly: false };
-  return { webgl: false, softwareOnly: any };
+  return { webgl: any, softwareOnly: any && forced !== 'force' };
 }

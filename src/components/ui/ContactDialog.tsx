@@ -30,8 +30,8 @@ export function ContactDialog() {
     } else if (!intent && el.open) el.close();
   }, [intent]);
 
-  const title = intent === 'demo' ? 'Request a demo' : 'Contact our team';
-  const subject = intent === 'demo' ? `Demo request: ${site.brand}` : `Enquiry: ${site.brand}`;
+  const title = intent === 'demo' ? site.contact.demo : site.contact.question;
+  const subject = intent === 'demo' ? `Permintaan demo: ${site.brand}` : `Pertanyaan: ${site.brand}`;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,13 +47,13 @@ export function ContactDialog() {
       }
       return;
     }
-    setDraft(`${data.message || (intent === 'demo' ? 'I would like to see a demo.' : '')}\n\nName: ${data.name}\nEmail: ${data.email}\nBusiness: ${data.business || 'n/a'}`.trim());
+    setDraft(`${data.message || (intent === 'demo' ? 'Saya ingin melihat demo aplikasinya.' : '')}\n\nNama: ${data.name}\nEmail: ${data.email}\nUsaha: ${data.business || '-'}`.trim());
     setStatus('draft');
   }
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(`To: ${site.contact.email}\nSubject: ${subject}\n\n${draft}`);
+      await navigator.clipboard.writeText(`Kepada: ${site.contact.email}\nSubjek: ${subject}\n\n${draft}`);
       setCopied(true);
     } catch {
       setCopied(false);
@@ -71,22 +71,22 @@ export function ContactDialog() {
       <div className="p-6 min-[600px]:p-8">
         <div className="flex items-start justify-between gap-4">
           <h2 id="contact-title" className="text-[1.9rem] leading-tight">{title}</h2>
-          <button type="button" className="-mr-2 -mt-1 grid h-10 w-10 place-items-center text-cream-dim hover:text-cream" aria-label="Close" onClick={() => dialog.current?.close()}>
+          <button type="button" className="-mr-2 -mt-1 grid h-10 w-10 place-items-center text-cream-dim hover:text-cream" aria-label="Tutup" onClick={() => dialog.current?.close()}>
             <CloseIcon />
           </button>
         </div>
 
-        {status === 'sent' && <p className="mt-5 text-cream-dim">Request sent. We will reply to the email address you gave.</p>}
+        {status === 'sent' && <p className="mt-5 text-cream-dim">Permintaan terkirim. Kami akan membalas ke alamat email yang Anda berikan.</p>}
 
         {status === 'draft' && (
           <div className="mt-5">
             <p className="text-cream-dim">
-              Your message is ready, but this site is not connected to an inbox yet, so nothing has been sent. Copy it, or open it in your email app, and send it to <strong className="text-cream">{site.contact.email}</strong>.
+              Pesan Anda sudah siap, tetapi situs ini belum terhubung ke kotak masuk, jadi belum ada yang terkirim. Salin pesannya atau buka di aplikasi email, lalu kirim ke <strong className="text-cream">{site.contact.email}</strong>.
             </p>
             <pre className="mt-4 max-h-48 overflow-auto whitespace-pre-wrap rounded-sm border border-line bg-char-950 p-4 font-sans text-[0.875rem] text-cream-dim">{draft}</pre>
             <div className="mt-5 flex flex-wrap gap-3">
-              <button type="button" className="btn btn-primary" onClick={copy}>{copied ? 'Copied' : 'Copy message'}</button>
-              <a className="btn btn-ghost" href={`mailto:${site.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(draft)}`}>Open in email app</a>
+              <button type="button" className="btn btn-primary" onClick={copy}>{copied ? 'Tersalin' : 'Salin pesan'}</button>
+              <a className="btn btn-ghost" href={`mailto:${site.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(draft)}`}>Buka di aplikasi email</a>
             </div>
           </div>
         )}
@@ -94,7 +94,7 @@ export function ContactDialog() {
         {(status === 'idle' || status === 'sending' || status === 'error') && (
           <form className="mt-5 grid gap-4" onSubmit={onSubmit}>
             <label className="grid gap-1.5 text-[0.875rem] font-medium">
-              Name
+              Nama
               <input name="name" required autoComplete="name" className="field !min-h-11" />
             </label>
             <label className="grid gap-1.5 text-[0.875rem] font-medium">
@@ -102,19 +102,19 @@ export function ContactDialog() {
               <input name="email" type="email" required autoComplete="email" className="field !min-h-11" />
             </label>
             <label className="grid gap-1.5 text-[0.875rem] font-medium">
-              Business name <span className="sr-only">(optional)</span>
-              <input name="business" autoComplete="organization" className="field !min-h-11" placeholder="Optional" />
+              Nama usaha <span className="sr-only">(opsional)</span>
+              <input name="business" autoComplete="organization" className="field !min-h-11" placeholder="Opsional" />
             </label>
             <label className="grid gap-1.5 text-[0.875rem] font-medium">
-              Message
-              <textarea name="message" rows={3} className="field py-2" placeholder={intent === 'demo' ? 'Tell us about your shop' : 'How can we help?'} />
+              Pesan
+              <textarea name="message" rows={3} className="field py-2" placeholder={intent === 'demo' ? 'Ceritakan sedikit tentang toko Anda' : 'Apa yang bisa kami bantu?'} />
             </label>
-            {status === 'error' && <p role="alert" className="text-[0.875rem] text-[#f0a0a0]">The message could not be sent. Check your connection and try again, or email {site.contact.email}.</p>}
+            {status === 'error' && <p role="alert" className="text-[0.875rem] text-[#f0a0a0]">Pesan gagal dikirim. Periksa koneksi lalu coba lagi, atau kirim email ke {site.contact.email}.</p>}
             <div className="mt-1 flex flex-wrap items-center gap-4">
               <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
-                {status === 'sending' ? 'Sending' : hasEndpoint ? 'Send request' : 'Prepare email'}
+                {status === 'sending' ? 'Mengirim' : hasEndpoint ? 'Kirim' : 'Siapkan email'}
               </button>
-              {!hasEndpoint && <p className="note max-w-[16rem]">Nothing is sent from this page. You get a ready-to-send draft.</p>}
+              {!hasEndpoint && <p className="note max-w-[16rem]">Halaman ini tidak mengirim apa pun. Anda mendapat draf yang siap dikirim.</p>}
             </div>
           </form>
         )}

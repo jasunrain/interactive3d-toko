@@ -17,3 +17,4 @@ export const CrossIcon = (p: SVGProps<SVGSVGElement>) => (<svg {...base} {...p}>
 export const AlertIcon = (p: SVGProps<SVGSVGElement>) => (<svg {...base} {...p}><path d="M12 4l9 15.5H3z" /><path d="M12 10v4.5M12 17.2v.3" /></svg>);
 export const UpIcon = (p: SVGProps<SVGSVGElement>) => (<svg {...base} {...p}><path d="M6 15l6-6 6 6" /></svg>);
 export const DropIcon = (p: SVGProps<SVGSVGElement>) => (<svg {...base} {...p}><path d="M6 9l6 6 6-6" /></svg>);
+export const PauseIcon = (p: SVGProps<SVGSVGElement>) => (<svg {...base} {...p} fill="currentColor" stroke="none"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>);

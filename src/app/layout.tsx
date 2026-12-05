@@ -6,7 +6,7 @@ import { site } from '@/config/site';
 
 export const metadata: Metadata = {
   title: `${site.brand}: ${site.tagline}`,
-  description: site.hero.subheadline,
+  description: site.intro.text,
 };
 
 export const viewport: Viewport = {
@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang={site.lang}>
       <body>{children}</body>
     </html>
   );

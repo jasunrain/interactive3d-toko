@@ -17,7 +17,7 @@ export function FloorPlan({ interactive }: { interactive: boolean }) {
   const vb = `${-hw - pad} ${-hd - pad} ${building.width + pad * 2} ${building.depth + 3.4 + pad}`;
 
   return (
-    <svg viewBox={vb} className="h-auto max-h-[62svh] w-[min(94vw,60rem)]" role="group" aria-label="Floor plan of the shop">
+    <svg viewBox={vb} className="h-auto max-h-[62svh] w-[min(94vw,60rem)]" role="group" aria-label="Denah toko">
       <rect x={-hw - pad} y={hd} width={building.width + pad * 2} height={3.2} fill="#191615" />
       <rect x={-hw} y={-hd} width={building.width} height={building.depth} fill="#221e1c" stroke="#c2a063" strokeWidth={0.08} />
       <path d={`M ${-hw} -1.3 H -3.4 M -3.4 ${-hd} V -1.3 M 1.6 ${-hd} V -1.3 M 4.8 ${-hd} V -1.3 M 1.6 -1.3 H ${hw}`} stroke="#c2a063" strokeOpacity={0.5} strokeWidth={0.06} fill="none" />
@@ -34,7 +34,7 @@ export function FloorPlan({ interactive }: { interactive: boolean }) {
             key={zone.id}
             role="button"
             tabIndex={interactive ? 0 : -1}
-            aria-label={`Open ${zone.area}`}
+            aria-label={`Buka ${zone.area}`}
             aria-pressed={on}
             style={{ cursor: interactive ? 'pointer' : 'default', outline: 'none' }}
             onClick={() => interactive && selectZone(zone.id)}

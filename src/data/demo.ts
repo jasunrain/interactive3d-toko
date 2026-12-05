@@ -14,11 +14,11 @@ export type CategoryId = 'beef' | 'poultry' | 'lamb' | 'sausages' | 'ready';
 export type CategoryFilter = CategoryId | 'all';
 
 export const categories: { id: CategoryId; name: string }[] = [
-  { id: 'beef', name: 'Beef' },
-  { id: 'poultry', name: 'Poultry' },
-  { id: 'lamb', name: 'Lamb & goat' },
-  { id: 'sausages', name: 'Sausages & deli' },
-  { id: 'ready', name: 'Ready to cook' },
+  { id: 'beef', name: 'Sapi' },
+  { id: 'poultry', name: 'Unggas' },
+  { id: 'lamb', name: 'Domba & kambing' },
+  { id: 'sausages', name: 'Sosis & olahan' },
+  { id: 'ready', name: 'Siap masak' },
 ];
 
 export type Product = {
@@ -51,26 +51,26 @@ const P = (
 });
 
 export const products: Product[] = [
-  P('sirloin', 'Beef sirloin', 'beef', 185_000, 9, 42, 20, 18, 0.8, 0.006),
-  P('ribeye', 'Beef ribeye', 'beef', 245_000, 5, 9, 12, 22, 0.6, 0.004),
-  P('brisket', 'Beef brisket', 'beef', 150_000, 7, 31, 16, 16, 1.1, 0.012),
-  P('mince', 'Minced beef', 'beef', 135_000, 12, 38, 24, 14, 0.7, 0.02),
-  P('oxtail', 'Oxtail', 'beef', 175_000, 2.2, 14, 6, 20, 0.9, 0),
-  P('whole-chicken', 'Whole chicken', 'poultry', 42_000, 22, 64, 40, 11, 1.4, 0.022),
-  P('chicken-breast', 'Chicken breast', 'poultry', 62_000, 14, 18, 26, 15, 0.8, 0.014),
-  P('chicken-thigh', 'Chicken thigh', 'poultry', 48_000, 11, 35, 22, 13, 0.9, 0.009),
-  P('duck', 'Whole duck', 'poultry', 95_000, 1.6, 12, 5, 19, 1.6, 0),
-  P('lamb-chop', 'Lamb chops', 'lamb', 210_000, 3.2, 11, 8, 23, 0.7, 0.005),
-  P('lamb-leg', 'Leg of lamb', 'lamb', 185_000, 2.4, 16, 6, 21, 1.5, 0.018),
-  P('goat', 'Diced goat', 'lamb', 160_000, 4.1, 7, 9, 17, 0.9, 0.007),
-  P('sausage', 'Beef sausages', 'sausages', 110_000, 6.5, 22, 12, 20, 0.5, 0.003),
-  P('smoked', 'Smoked beef', 'sausages', 190_000, 1.4, 9, 4, 24, 0.3, 0),
-  P('meatballs', 'Beef meatballs', 'sausages', 98_000, 8.5, 27, 16, 16, 0.6, 0.011),
-  P('ribs', 'Marinated ribs', 'ready', 165_000, 3.8, 13, 8, 22, 1.0, 0.02),
-  P('skewers', 'Satay skewers', 'ready', 120_000, 5.2, 19, 10, 19, 0.5, 0.004),
+  P('sirloin', 'Has luar sapi', 'beef', 185_000, 9, 42, 20, 18, 0.8, 0.006),
+  P('ribeye', 'Ribeye sapi', 'beef', 245_000, 5, 9, 12, 22, 0.6, 0.004),
+  P('brisket', 'Sandung lamur', 'beef', 150_000, 7, 31, 16, 16, 1.1, 0.012),
+  P('mince', 'Daging giling', 'beef', 135_000, 12, 38, 24, 14, 0.7, 0.02),
+  P('oxtail', 'Buntut sapi', 'beef', 175_000, 2.2, 14, 6, 20, 0.9, 0),
+  P('whole-chicken', 'Ayam utuh', 'poultry', 42_000, 22, 64, 40, 11, 1.4, 0.022),
+  P('chicken-breast', 'Dada ayam', 'poultry', 62_000, 14, 18, 26, 15, 0.8, 0.014),
+  P('chicken-thigh', 'Paha ayam', 'poultry', 48_000, 11, 35, 22, 13, 0.9, 0.009),
+  P('duck', 'Bebek utuh', 'poultry', 95_000, 1.6, 12, 5, 19, 1.6, 0),
+  P('lamb-chop', 'Iga domba', 'lamb', 210_000, 3.2, 11, 8, 23, 0.7, 0.005),
+  P('lamb-leg', 'Paha domba', 'lamb', 185_000, 2.4, 16, 6, 21, 1.5, 0.018),
+  P('goat', 'Kambing potong dadu', 'lamb', 160_000, 4.1, 7, 9, 17, 0.9, 0.007),
+  P('sausage', 'Sosis sapi', 'sausages', 110_000, 6.5, 22, 12, 20, 0.5, 0.003),
+  P('smoked', 'Daging asap', 'sausages', 190_000, 1.4, 9, 4, 24, 0.3, 0),
+  P('meatballs', 'Bakso sapi', 'sausages', 98_000, 8.5, 27, 16, 16, 0.6, 0.011),
+  P('ribs', 'Iga bumbu', 'ready', 165_000, 3.8, 13, 8, 22, 1.0, 0.02),
+  P('skewers', 'Sate siap bakar', 'ready', 120_000, 5.2, 19, 10, 19, 0.5, 0.004),
 ];
 
-export const staff = ['Staff A', 'Staff B', 'Staff C', 'Staff D'];
+export const staff = ['Staf A', 'Staf B', 'Staf C', 'Staf D'];
 
 /** The demo series ends on this date; presets such as "Last 30 days" count back from it. */
 export const DEMO_END = '2026-10-31';
@@ -207,7 +207,7 @@ function addDay(t: Totals, day: Day, ids: CategoryId[]) {
   }
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const shortDate = (iso: string) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
 
 export function summarize(range: DateRange, filter: CategoryFilter, force?: 'day' | 'month'): Summary {

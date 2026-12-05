@@ -33,24 +33,24 @@ export type Criterion = {
 
 export const criteria: Criterion[] = [
   {
-    id: 'C1', name: 'Sales volume', short: 'Volume', unit: 'kg', type: 'benefit', weight: 30,
+    id: 'C1', name: 'Volume penjualan', short: 'Volume', unit: 'kg', type: 'benefit', weight: 30,
     scale: [{ min: 300, rating: 5 }, { min: 170, rating: 4 }, { min: 130, rating: 3 }, { min: 100, rating: 2 }, { min: 0, rating: 1 }],
   },
   {
-    id: 'C2', name: 'Sales revenue', short: 'Revenue', unit: 'money', type: 'benefit', weight: 25,
+    id: 'C2', name: 'Pendapatan', short: 'Pendapatan', unit: 'money', type: 'benefit', weight: 25,
     scale: [{ min: 15_000_000, rating: 5 }, { min: 8_000_000, rating: 4 }, { min: 5_000_000, rating: 3 }, { min: 1_000_000, rating: 2 }, { min: 0, rating: 1 }],
   },
   {
-    id: 'C3', name: 'Profit margin', short: 'Margin', unit: 'percent', type: 'benefit', weight: 20,
+    id: 'C3', name: 'Margin keuntungan', short: 'Margin', unit: 'percent', type: 'benefit', weight: 20,
     scale: [{ min: 21, rating: 5 }, { min: 19, rating: 4 }, { min: 16, rating: 3 }, { min: 12, rating: 2 }, { min: 0, rating: 1 }],
   },
   {
-    id: 'C4', name: 'Till transactions', short: 'Receipts', unit: 'receipts', type: 'benefit', weight: 15,
+    id: 'C4', name: 'Jumlah transaksi', short: 'Transaksi', unit: 'receipts', type: 'benefit', weight: 15,
     scale: [{ min: 230, rating: 5 }, { min: 140, rating: 4 }, { min: 120, rating: 3 }, { min: 95, rating: 2 }, { min: 0, rating: 1 }],
   },
   {
     // "none" rates 1 and anything above zero rates at least 2, hence the tiny second-lowest band
-    id: 'C5', name: 'Shrinkage and damage', short: 'Shrinkage', unit: 'kg', type: 'cost', weight: 10,
+    id: 'C5', name: 'Penyusutan dan kerusakan', short: 'Susut', unit: 'kg', type: 'cost', weight: 10,
     scale: [{ min: 10, rating: 5 }, { min: 3, rating: 4 }, { min: 1, rating: 3 }, { min: 0.0001, rating: 2 }, { min: 0, rating: 1 }],
   },
 ];
@@ -58,9 +58,9 @@ export const criteria: Criterion[] = [
 export const documentedWeights = Object.fromEntries(criteria.map((c) => [c.id, c.weight])) as Record<CriterionId, number>;
 
 export const restockSource = {
-  label: 'From your SAW study',
+  label: 'Dari studi SAW Anda',
   title: 'Sistem Pendukung Keputusan Persediaan Daging Menggunakan Metode Simple Additive Weighting (SAW)',
-  note: 'Criteria, weights and rating scales come from the study. The product figures are demo data.',
+  note: 'Kriteria, bobot dan skala penilaian diambil dari studi. Angka produknya data demo.',
 };
 
 export const rate = (criterion: Criterion, monthlyValue: number) =>

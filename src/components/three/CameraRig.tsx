@@ -1,7 +1,7 @@
 'use client';
 /**
  * One camera, three inputs:
- *   1. scroll   – `motion.stage` (0 street → 1 open shop) and `motion.finale`, written by ScrollTrigger
+ *   1. entry    – `motion.stage` (0 street → 1 open shop), tweened once by enterShop after loading
  *   2. selection – a GSAP tween that parks the camera on the selected area (`motion.focus`)
  *   3. pointer  – a few centimetres of parallax so the scene has depth while idle
  * The three are blended every frame, so they never fight over the camera.
@@ -32,6 +32,8 @@ export function CameraRig({ compact, reducedMotion }: { compact: boolean; reduce
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
   const activeZone = useExperience((s) => s.activeZone);
+  // During the guided tour there is no side panel; the caption sits at the bottom instead.
+  const touring = useExperience((s) => s.tourStep !== null);
 
   const curves = useMemo(
     () => ({
@@ -58,7 +60,7 @@ export function CameraRig({ compact, reducedMotion }: { compact: boolean; reduce
       const tgt = v(zone.camera.target);
       // Back off until the whole area fits in the part of the screen the panel leaves free.
       const aspect = size.width / size.height;
-      const free = compact ? 0.92 : Math.max(0.4, (size.width - 500) / size.width);
+      const free = compact || touring ? 0.92 : Math.max(0.4, (size.width - 500) / size.width);
       const span = Math.min(9, Math.max(zone.rect.w, zone.rect.d * 0.8)) * 1.12;
       const need = span / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect * free);
       const dist = pos.distanceTo(tgt);
@@ -74,7 +76,7 @@ export function CameraRig({ compact, reducedMotion }: { compact: boolean; reduce
     } else {
       gsap.to(motion, { focus: 0, duration: reducedMotion ? 0.01 : 1.2, ease: 'power3.inOut', overwrite: 'auto' });
     }
-  }, [activeZone, reducedMotion]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeZone, touring, reducedMotion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useFrame((state, dt) => {
     const aspect = size.width / size.height;
@@ -135,10 +137,10 @@ export function CameraRig({ compact, reducedMotion }: { compact: boolean; reduce
     // Shift the picture so the shop sits beside the area list, and a selected
     // area is not hidden behind the information panel.
     const explore = THREE.MathUtils.smoothstep(motion.stage, 0.72, 0.9) * (1 - motion.finale);
-    const shiftX = compact ? 0 : THREE.MathUtils.lerp(-Math.min(150, size.width * 0.1) * explore, 250, motion.focus);
+    const shiftX = compact ? 0 : THREE.MathUtils.lerp(-Math.min(150, size.width * 0.1) * explore, touring ? 0 : 250, motion.focus);
     // In the hero and the final scene the copy sits low on the screen, so lift the shop above it.
     const street = Math.max(1 - THREE.MathUtils.smoothstep(motion.stage, 0.02, 0.26), THREE.MathUtils.smootherstep(motion.finale, 0, 1));
-    const shiftY = size.height * ((compact ? 0.17 : 0.14) * street + (compact ? 0.2 * motion.focus : 0));
+    const shiftY = size.height * ((compact ? 0.17 : 0.14) * street + (compact || touring ? (compact ? 0.2 : 0.12) * motion.focus : 0));
     if (Math.abs(shiftX) > 0.5 || Math.abs(shiftY) > 0.5) camera.setViewOffset(size.width, size.height, shiftX, shiftY, size.width, size.height);
     else if (camera.view?.enabled) camera.clearViewOffset();
   });

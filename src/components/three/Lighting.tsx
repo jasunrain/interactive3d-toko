@@ -1,9 +1,37 @@
 'use client';
 import * as THREE from 'three';
 import { useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { motion } from '@/lib/store';
+import { useKit } from './kit';
+
+const ENV_INTENSITY = 0.55;
+
+/**
+ * The procedural environment map gives glass, steel and gold their reflections. Set
+ * as scene.environment it is sampled by every material on every pixel, which was a
+ * third of the frame cost. Here it is handed only to the materials that visibly
+ * reflect (metals and glass); matte walls, floors and timber skip it, and the
+ * ambient and hemisphere lights below make up for the soft fill they lose.
+ */
+function SelectiveEnvironment() {
+  const scene = useThree((s) => s.scene);
+  const { m } = useKit();
+  useFrame(() => {
+    const env = scene.environment;
+    if (!env) return;
+    for (const mat of Object.values(m)) {
+      if (mat.metalness >= 0.5 || mat.transparent) {
+        mat.envMap = env;
+        mat.envMapIntensity = ENV_INTENSITY;
+        mat.needsUpdate = true;
+      }
+    }
+    scene.environment = null;
+  });
+  return null;
+}
 
 /**
  * Warm shop lighting. One shadow-casting key light (none on phones), a handful of
@@ -18,15 +46,15 @@ export function Lighting({ compact }: { compact: boolean }) {
   useFrame(() => {
     // when an area is selected the rest of the shop falls back a little
     const dim = 1 - 0.5 * motion.focus;
-    if (ambient.current) ambient.current.intensity = 0.42 * dim;
-    if (hemi.current) hemi.current.intensity = 0.7 * dim;
+    if (ambient.current) ambient.current.intensity = 0.6 * dim;
+    if (hemi.current) hemi.current.intensity = 0.85 * dim;
     if (key.current) key.current.intensity = 1.5 * (1 - 0.35 * motion.focus);
   });
 
   return (
     <>
-      <ambientLight ref={ambient} color="#ffe6cf" intensity={0.42} />
-      <hemisphereLight ref={hemi} args={['#454d68', '#1c130f', 0.7]} />
+      <ambientLight ref={ambient} color="#ffe6cf" intensity={0.6} />
+      <hemisphereLight ref={hemi} args={['#454d68', '#1c130f', 0.85]} />
       <directionalLight
         ref={key}
         position={[-7, 17, 10]}
@@ -51,7 +79,8 @@ export function Lighting({ compact }: { compact: boolean }) {
         </>
       )}
 
-      <Environment resolution={64} frames={1} environmentIntensity={0.55}>
+      <SelectiveEnvironment />
+      <Environment resolution={64} frames={1}>
         <color attach="background" args={['#0b0a0a']} />
         <Lightformer form="rect" intensity={3} color="#ffd9a8" position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[12, 7, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#ffcf9a" position={[0, 2, 9]} rotation-y={Math.PI} scale={[14, 3, 1]} />

@@ -82,10 +82,10 @@ export function CustomerArea() {
     ctx.fillStyle = '#efe6d4';
     ctx.textAlign = 'center';
     ctx.font = `500 54px ${FONT_DISPLAY}`;
-    ctx.fillText('Fresh today', w / 2, 76);
+    ctx.fillText('Segar hari ini', w / 2, 76);
     ctx.fillRect(w / 2 - 70, 96, 140, 2);
     ctx.font = `400 26px ${FONT_BODY}`;
-    ['Sirloin and ribeye', 'Whole chicken', 'Lamb chops', 'House sausages'].forEach((line, i) => ctx.fillText(line, w / 2, 148 + i * 42));
+    ['Has luar & ribeye', 'Ayam utuh', 'Iga domba', 'Sosis buatan sendiri'].forEach((line, i) => ctx.fillText(line, w / 2, 148 + i * 42));
   });
   return (
     <group>
@@ -355,7 +355,7 @@ function useLiveScreen(kind: 'bars' | 'line' | 'tiles', animate: boolean) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useFrame(({ clock }) => {
     if (!animate) return;
-    const step = Math.floor(clock.elapsedTime * 8);
+    const step = Math.floor(clock.elapsedTime * 4);
     if (step !== last.current) {
       last.current = step;
       draw(clock.elapsedTime);

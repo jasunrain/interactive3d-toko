@@ -4,18 +4,18 @@ import { criteria, rankSAW } from '@/config/restock';
 import { fmt } from '@/lib/format';
 
 /**
- * Illustrative UI mockups, drawn in HTML so they stay sharp at any size.
- * They stand in for real screenshots: add `screenshots` to a feature in
- * src/config/features.ts and the site shows those instead.
+ * Mockup UI ilustrasi, digambar dengan HTML agar tajam di ukuran apa pun.
+ * Pengganti screenshot asli: tambahkan `screenshots` ke modul di
+ * src/config/features.ts dan situs akan menampilkannya.
  */
 const titles: Record<MockKind, string> = {
-  products: 'Products',
-  pos: 'New transaction',
-  inventory: 'Stock levels',
-  restock: 'Restock priority',
-  customers: 'Customers',
-  admin: 'Roles and permissions',
-  reports: 'Reports',
+  products: 'Produk',
+  pos: 'Transaksi baru',
+  inventory: 'Tingkat stok',
+  restock: 'Prioritas restock',
+  customers: 'Pelanggan',
+  admin: 'Peran dan hak akses',
+  reports: 'Laporan',
 };
 
 function Body({ kind }: { kind: MockKind }) {
@@ -24,14 +24,14 @@ function Body({ kind }: { kind: MockKind }) {
     return (
       <div>
         <div className="mock-row mock-head" style={{ gridTemplateColumns: '1.6fr 1fr 1fr auto' }}>
-          <span>Product</span><span>Category</span><span className="mock-num">Price per kg</span><span>Status</span>
+          <span>Produk</span><span>Kategori</span><span className="mock-num">Harga per kg</span><span>Status</span>
         </div>
         {rows.map((p, i) => (
           <div key={p.id} className="mock-row" style={{ gridTemplateColumns: '1.6fr 1fr 1fr auto' }}>
             <strong>{p.name}</strong>
             <span>{categoryName(p.category)}</span>
             <span className="mock-num">{fmt.money(p.price)}</span>
-            <span className="mock-pill">{i === 3 ? 'Hidden' : 'Available'}</span>
+            <span className="mock-pill">{i === 3 ? 'Disembunyikan' : 'Tersedia'}</span>
           </div>
         ))}
       </div>
@@ -56,7 +56,7 @@ function Body({ kind }: { kind: MockKind }) {
             <div className="text-[0.6875rem] opacity-70">Total</div>
             <div className="font-display text-[1.5rem] leading-tight">{fmt.money(total)}</div>
           </div>
-          <div className="mt-3 rounded-sm bg-[#7a1c29] px-3 py-2 text-center font-semibold">Complete sale</div>
+          <div className="mt-3 rounded-sm bg-[#7a1c29] px-3 py-2 text-center font-semibold">Selesaikan penjualan</div>
         </div>
       </div>
     );
@@ -75,7 +75,7 @@ function Body({ kind }: { kind: MockKind }) {
                 <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(p.stock / max) * 100}%`, background: low ? '#7a1c29' : '#2a2321' }} />
                 <div className="absolute -inset-y-1 w-px bg-[#2a2321]/60" style={{ left: `${(p.reorder / max) * 100}%` }} />
               </div>
-              <span className={`mock-pill ${low ? 'mock-pill-warn' : ''}`}>{fmt.kg(p.stock)}{low ? ', low' : ''}</span>
+              <span className={`mock-pill ${low ? 'mock-pill-warn' : ''}`}>{fmt.kg(p.stock)}{low ? ', menipis' : ''}</span>
             </div>
           );
         })}
@@ -91,7 +91,7 @@ function Body({ kind }: { kind: MockKind }) {
           {criteria.map((c) => <span key={c.id}>{c.short} {c.weight}%</span>)}
         </p>
         <div className="mock-row mock-head" style={cols}>
-          <span>#</span><span>Product</span><span>Preference score</span><span className="mock-num">V</span>
+          <span>#</span><span>Produk</span><span>Skor preferensi</span><span className="mock-num">V</span>
         </div>
         {ranked.map((r) => (
           <div key={r.item.id} className="mock-row" style={cols}>
@@ -107,11 +107,11 @@ function Body({ kind }: { kind: MockKind }) {
     );
   }
   if (kind === 'customers') {
-    const rows = [['Customer 0142', 'Weekly order', '12 visits'], ['Customer 0087', 'Restaurant account', '31 visits'], ['Customer 0203', 'No notes', '3 visits'], ['Customer 0019', 'Prefers lean cuts', '18 visits']];
+    const rows = [['Pelanggan 0142', 'Pesanan mingguan', '12 kunjungan'], ['Pelanggan 0087', 'Akun restoran', '31 kunjungan'], ['Pelanggan 0203', 'Tanpa catatan', '3 kunjungan'], ['Pelanggan 0019', 'Suka potongan tanpa lemak', '18 kunjungan']];
     return (
       <div>
         <div className="mock-row mock-head" style={{ gridTemplateColumns: '1.2fr 1.4fr auto' }}>
-          <span>Customer</span><span>Note</span><span>History</span>
+          <span>Pelanggan</span><span>Catatan</span><span>Riwayat</span>
         </div>
         {rows.map((r) => (
           <div key={r[0]} className="mock-row" style={{ gridTemplateColumns: '1.2fr 1.4fr auto' }}>
@@ -122,24 +122,24 @@ function Body({ kind }: { kind: MockKind }) {
     );
   }
   if (kind === 'admin') {
-    const cols = ['Products', 'Sales', 'Stock', 'Reports', 'Users'];
+    const cols = ['Produk', 'Penjualan', 'Stok', 'Laporan', 'Pengguna'];
     const roles: [string, boolean[]][] = [
-      ['Owner', [true, true, true, true, true]],
-      ['Manager', [true, true, true, true, false]],
-      ['Cashier', [false, true, false, false, false]],
-      ['Butcher', [true, false, true, false, false]],
+      ['Pemilik', [true, true, true, true, true]],
+      ['Manajer', [true, true, true, true, false]],
+      ['Kasir', [false, true, false, false, false]],
+      ['Tukang daging', [true, false, true, false, false]],
     ];
     const grid = { gridTemplateColumns: '1.2fr repeat(5, 1fr)' };
     return (
       <div>
         <div className="mock-row mock-head" style={grid}>
-          <span>Role</span>{cols.map((c) => <span key={c} className="text-center">{c}</span>)}
+          <span>Peran</span>{cols.map((c) => <span key={c} className="text-center">{c}</span>)}
         </div>
         {roles.map(([role, perms]) => (
           <div key={role} className="mock-row" style={grid}>
             <strong>{role}</strong>
             {perms.map((ok, i) => (
-              <span key={i} className="flex justify-center" aria-label={`${cols[i]}: ${ok ? 'allowed' : 'not allowed'}`}>
+              <span key={i} className="flex justify-center" aria-label={`${cols[i]}: ${ok ? 'diizinkan' : 'tidak diizinkan'}`}>
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: ok ? '#7a1c29' : 'transparent', boxShadow: ok ? 'none' : 'inset 0 0 0 1px rgba(42,35,33,0.35)' }} />
               </span>
             ))}
@@ -152,14 +152,14 @@ function Body({ kind }: { kind: MockKind }) {
   return (
     <div>
       <div className="grid grid-cols-3 gap-3">
-        {['Sales', 'Transactions', 'Low stock'].map((label, i) => (
+        {['Penjualan', 'Transaksi', 'Stok menipis'].map((label, i) => (
           <div key={label} className="rounded bg-[#2a2321]/[0.06] p-2.5">
             <div className="text-[0.6875rem] text-[#7a6f66]">{label}</div>
             <div className="mt-1.5 h-2.5 rounded-sm bg-[#2a2321]" style={{ width: `${[70, 52, 28][i]}%` }} />
           </div>
         ))}
       </div>
-      <svg viewBox="0 0 240 70" className="mt-4 w-full" role="img" aria-label="Placeholder bar chart">
+      <svg viewBox="0 0 240 70" className="mt-4 w-full" role="img" aria-label="Contoh grafik batang">
         {bars.map((b, i) => (
           <rect key={i} x={i * 20 + 4} y={66 - b * 0.62} width="11" height={b * 0.62} rx="2" fill={i === 9 ? '#7a1c29' : '#2a2321'} opacity={i === 9 ? 1 : 0.8} />
         ))}
@@ -174,7 +174,7 @@ export function MockScreen({ kind, className = '' }: { kind: MockKind; className
     <figure className={`mock ${className}`}>
       <figcaption className="mock-bar">
         <span>{titles[kind]}</span>
-        <span className="mock-tag">Illustrative mockup</span>
+        <span className="mock-tag">Mockup ilustrasi</span>
       </figcaption>
       <div className="mock-body">
         <Body kind={kind} />

@@ -20,7 +20,6 @@ const parsed = new Map<string, Promise<GLTF>>();
 function parseInline(file: string, base64: string) {
   let job = parsed.get(file);
   if (!job) {
-    // report to the loading manager so the page loader shows real progress for these too
     const id = `inline:${file}`;
     THREE.DefaultLoadingManager.itemStart(id);
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));

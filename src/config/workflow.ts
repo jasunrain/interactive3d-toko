@@ -1,7 +1,6 @@
 /**
- * The business workflow shown in the Workflow section.
- * SAMPLE CONTENT: the sequence comes from the project brief; the detail lines are
- * placeholders. Replace with the documented workflow of the real application.
+ * Langkah-langkah tur terpandu. Kamera berpindah ke area `zone` di setiap langkah.
+ * KONTEN CONTOH: urutannya dari brief proyek; ganti dengan alur kerja aplikasi yang sebenarnya.
  */
 import type { ZoneId } from './zones';
 
@@ -9,60 +8,60 @@ export type WorkflowStep = {
   id: string;
   title: string;
   detail: string;
-  /** Where in the shop this step happens. */
+  /** Tempat langkah ini terjadi di toko. */
   zone: ZoneId;
-  /** What the application records at this step. */
+  /** Apa yang dicatat aplikasi pada langkah ini. */
   record: string;
 };
 
 export const workflowSteps: WorkflowStep[] = [
   {
     id: 'received',
-    title: 'Product received',
-    detail: 'A delivery arrives at the back door and is checked in against what was ordered.',
+    title: 'Barang diterima',
+    detail: 'Pengiriman datang lewat pintu belakang dan dicocokkan dengan pesanan.',
     zone: 'storage',
-    record: 'Delivery recorded',
+    record: 'Penerimaan barang',
   },
   {
     id: 'inventory',
-    title: 'Inventory updated',
-    detail: 'The received quantity is added to the stock balance for each product.',
+    title: 'Stok bertambah',
+    detail: 'Jumlah yang diterima ditambahkan ke saldo stok setiap produk.',
     zone: 'storage',
-    record: 'Stock balance increased',
+    record: 'Saldo stok naik',
   },
   {
     id: 'available',
-    title: 'Product available',
-    detail: 'The product is prepared, priced and marked as available for sale.',
+    title: 'Produk dipajang',
+    detail: 'Daging disiapkan, diberi harga dan ditandai tersedia untuk dijual.',
     zone: 'display',
-    record: 'Product marked available',
+    record: 'Produk tersedia',
   },
   {
     id: 'transaction',
-    title: 'Customer transaction',
-    detail: 'The cashier adds the items a customer asks for and completes the sale.',
+    title: 'Pelanggan membeli',
+    detail: 'Kasir memasukkan item yang diminta pelanggan dan menyelesaikan penjualan.',
     zone: 'cashier',
-    record: 'Transaction created',
+    record: 'Transaksi dibuat',
   },
   {
     id: 'deducted',
-    title: 'Stock deducted',
-    detail: 'The quantity sold comes off the stock balance as the sale is completed.',
+    title: 'Stok berkurang',
+    detail: 'Jumlah yang terjual otomatis dikurangi dari saldo stok.',
     zone: 'storage',
-    record: 'Stock balance reduced',
+    record: 'Saldo stok turun',
   },
   {
     id: 'recorded',
-    title: 'Sales recorded',
-    detail: 'The sale is stored with its items, total and status in the transaction history.',
+    title: 'Penjualan tersimpan',
+    detail: 'Penjualan disimpan bersama item, total dan statusnya di riwayat transaksi.',
     zone: 'office',
-    record: 'Sale added to history',
+    record: 'Masuk riwayat penjualan',
   },
   {
     id: 'report',
-    title: 'Report generated',
-    detail: 'Sales, stock and product reports now include the sale, with nothing re-entered.',
+    title: 'Laporan diperbarui',
+    detail: 'Laporan penjualan, stok dan produk sudah memuat penjualan tadi, tanpa diketik ulang.',
     zone: 'analytics',
-    record: 'Reports refreshed',
+    record: 'Laporan diperbarui',
   },
 ];
